@@ -1,0 +1,209 @@
+(*
+    Lab 6: Introduction to Fold-left and Fold-right
+    cc: Akshar Patel (akshar20@uab.edu), Michael Gathara (mikegtr@uab.edu)
+
+    This assignment will help you familiarize yourself with two very
+    important functions when it comes to functional programming, fold-left
+    and fold-right. You will implement these functions yourself then
+    implement various other functions that can use fold-left and fold-right.
+    You will first implement each without using fold-left and fold-right
+    followed by an implementation that does use fold-left and/or fold-right.
+
+    After implementing these functions, please make a report:
+        (1) explaining the differences in your implementations for fold-left
+        and fold-right
+        (2) discussing which functions required you to use fold-left and 
+        which required fold-right, explaining why one was needed over the
+        other
+
+    Submission:
+    - On Canvas: Required: This file, Report (pdf)
+    - On Github: Required: This file  
+                 Optional: Report 
+*)
+
+
+
+
+(*
+    Fold-left: given an operator, accumulator, and list, iterate through
+    the list left-to-right. With each iteration the function should
+    combine the current value of the list to the accumulator using the
+    input operator
+
+    example: myFoldl + 0 [1; 2; 3; 4; 5] will output 15
+
+    Input:
+        - op: an operator for combining list value to the accumulator
+        - acc: an accumulator
+        - lst: a list of values
+*)
+let myFoldl op acc lst =
+    (*makes a new variable accumulator that will itterate through the list*)
+    let accumulator = ref acc in
+    (*itterates through the list assigning x to be the current value*)
+    List.iter (fun x ->
+        (*overwrites the accumulator variable to be itself 'plus' x*)
+        accumulator := op !accumulator x
+    ) lst;
+    (*returns the accumulator to myFold1*)
+    !accumulator
+
+(*test myFold1*)
+let () =
+  let result = myFoldl (+) 0 [1; 2; 3; 4; 5] in
+  Printf.printf "The result of myFoldl is: %d\n" result
+
+(*
+    Fold-right: given an operator, accumulator, and list, iterate through
+    the list right-to-left. With each iteration the function should
+    combine the current value of the list to the accumulator using the
+    input operator
+
+    example: myFoldr + [1; 2; 3; 4; 5] 0 will output 15
+
+    Input:
+        - op: an operator for combining list value to the accumulator
+        - acc: an accumulator
+        - lst: a list of values
+*)
+let rec myFoldr op acc lst =
+  match lst with
+  | [] -> acc 
+  | h :: t -> 
+      let result_from_rest = myFoldr op acc t in
+      op h result_from_rest
+
+let () =
+  let result = myFoldr (+) 0 [1; 2; 3; 4; 5] in
+  Printf.printf "The result of myFoldr is: %d\n" result
+
+
+
+(*
+    Reverse: This function takes in a list and returns the reverse 
+    of that list
+
+    example: myReverse [1; 2; 3; 4] will output [4; 3; 2; 1]
+
+    myReverse must be implemented without myFoldl and myFoldr while
+    myReverseFold must be implemented with myFoldl and/or myFoldr
+
+    Input:
+        - acc: an optional accumulator argument (only for non-fold version)
+        - lst: a list of values
+
+    **NOTE: There are two major ways to implement the non-fold version
+    of this function. One uses the acc optional argument while the other
+    doesn't. We will go into the difference between the two next week,
+    but for now just implement whichever makes more sense in your head. 
+*)
+let rec myReverse ?(acc=[]) lst =
+  match lst with
+  | [] -> acc                 (* Base case: Return the accumulated list *)
+  | h :: t -> myReverse ~acc:(h :: acc) t (* Move head to acc, recurse *)
+
+let () =
+  let result = myReverse [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+
+
+
+
+let myReverseFold lst =
+    myFoldl (fun acc x -> x :: acc) [] lst
+
+let () =
+  let result = myReverseFold [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+    
+
+(*
+    Map: This function takes in a list and an operator and returns a
+    list where every value has had that operator applied to them
+
+    example: myMap (fun x -> x+1) [1; 2; 3; 4] will output [2; 3; 4; 5]
+
+    myMap must be implemented without myFoldl and myFoldr while
+    myMapFold must be implemented with myFoldl and/or myFoldr
+
+    Input:
+        - acc: an optional accumulator argument (only for non-fold version)
+        - op: an operator
+        - lst: a list of values
+
+    **NOTE: There are two major ways to implement the non-fold version
+    of this function. One uses the acc optional argument while the other
+    doesn't. We will go into the difference between the two next week,
+    but for now just implement whichever makes more sense in your head. 
+*)
+let rec myMap ?(acc=[]) op lst =
+    match lst with
+    | [] -> []
+    | h :: t -> (op h) :: (myMap op t)
+
+let () =
+  let result = myMap (fun x -> x+1) [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+
+
+let myMapFold op lst =
+    myFoldr (fun acc x -> (op x) :: acc) [] lst
+
+let () =
+  let result = myMapFold (fun x -> x+1) [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+
+(*
+    Filter: This function takes in a list and a guard condition and returns a
+    list only with the values that satisfy the guard condition
+
+    example: myMap (fun x -> x mod 2 = 0) [1; 2; 3; 4] will output [2; 4]
+
+    myFilter must be implemented without myFoldl and myFoldr while
+    myFilterFold must be implemented with myFoldl and/or myFoldr
+
+    Input:
+        - acc: an optional accumulator argument (only for non-fold version)
+        - guard: an operator that returns a boolean
+        - lst: a list of values
+
+    **NOTE: There are two major ways to implement the non-fold version
+    of this function. One uses the acc optional argument while the other
+    doesn't. We will go into the difference between the two next week,
+    but for now just implement whichever makes more sense in your head. 
+*)
+let rec myFilter ?(acc=[]) guard lst =
+    match lst with
+    | [] -> List.rev acc
+    | h :: t -> 
+      if guard h then
+        myFilter ~acc:(h :: acc) guard t
+      else
+        myFilter ~acc guard t
+
+let () =
+  let result = myFilter (fun x -> x mod 2 = 0) [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+
+
+
+let myFilterFold guard lst =
+  myFoldr (fun acc x -> 
+    if guard x then x :: acc 
+    else acc
+  ) [] lst
+
+let () =
+  let result = myFilterFold (fun x -> x mod 2 = 0) [1; 2; 3; 4] in
+  List.iter (fun x -> Printf.printf "%d " x) result;
+  print_newline ()
+
+
+
+
