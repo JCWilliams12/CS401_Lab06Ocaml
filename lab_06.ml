@@ -151,7 +151,7 @@ let () =
 
 
 let myMapFold op lst =
-    myFoldr (fun acc x -> (op x) :: acc) [] lst
+    myFoldr (fun x acc -> (op x) :: acc) [] lst
 
 let () =
   let result = myMapFold (fun x -> x+1) [1; 2; 3; 4] in
@@ -194,7 +194,7 @@ let () =
 
 
 let myFilterFold guard lst =
-  myFoldr (fun acc x -> 
+  myFoldr (fun x acc -> 
     if guard x then x :: acc 
     else acc
   ) [] lst
